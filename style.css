@@ -1,0 +1,58 @@
+/* ---------- Reset / mobile-safe base ---------- */
+html, body {
+  margin: 0;
+  height: 100%;
+  overflow: hidden;
+  background: #000;
+  touch-action: none;
+  overscroll-behavior: none;
+  user-select: none;
+  -webkit-user-select: none;
+  -webkit-tap-highlight-color: transparent;
+}
+
+/* ---------- Game canvas ---------- */
+#bg {
+  position: fixed;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  display: block;
+  touch-action: none;
+}
+
+/* ---------- Virtual joystick ---------- */
+#joystick-bg {
+  display: none;              /* hidden by default; shown on touch devices */
+  position: fixed;
+  left: 24px;
+  bottom: 24px;
+  width: 140px;
+  height: 140px;
+  background: rgba(255, 255, 255, 0.15);
+  border: 2px solid rgba(255, 255, 255, 0.5);
+  border-radius: 50%;
+  z-index: 10;
+  touch-action: none;
+}
+
+#stick {
+  width: 60px;
+  height: 60px;
+  background: rgba(255, 255, 255, 0.85);
+  border-radius: 50%;
+  position: absolute;
+  top: 50%;
+  left: 50%;
+  transform: translate(-50%, -50%);
+  pointer-events: none;       /* taps on the knob pass through to #joystick-bg */
+}
+
+/* Show the joystick only on touch-primary devices (phones/tablets).
+   (hover: none) means "no hover-capable pointer"; (pointer: coarse) means
+   the primary pointer is imprecise — i.e. a finger. */
+@media (hover: none) and (pointer: coarse) {
+  #joystick-bg {
+    display: block;
+  }
+}
