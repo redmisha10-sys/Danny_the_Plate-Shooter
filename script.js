@@ -7,7 +7,7 @@
   const canvas = document.getElementById('bg');
   const ctx = canvas.getContext('2d');
   let bgWidth = 0, bgHeight = 0;
-let totalTimer =0;
+  let totalTimer = 0;
   const danny = {
     x: 0, y: 0,
     vx: 0, vy: 0,
@@ -42,6 +42,45 @@ let totalTimer =0;
   const brokenPlateImg = new Image(); brokenPlateImg.src = 'brokenplateimg.png';
   const bgImg          = new Image(); bgImg.src          = 'bg.jfif';
   const imgReady = img => img.complete && img.naturalWidth > 0;
+
+  // ============================================================
+  // AUDIO: looping background music (bgm.aac)
+  // ============================================================
+  // Browsers (especially iOS Safari) refuse to play sound until the
+  // player has interacted with the page, so we try to start the music
+  // on the first tap / click / key press and keep retrying until it works.
+  const bgm = new Audio('bgm.aac');
+  bgm.loop = true;
+  bgm.volume = 0.4;
+  bgm.preload = 'auto';
+  let audioStarted = false;
+
+  const UNLOCK_EVENTS = ['pointerup', 'touchend', 'click', 'keydown'];
+
+  function startMusic() {
+    if (audioStarted) return;
+    const p = bgm.play();
+    if (p && typeof p.then === 'function') {
+      p.then(() => {
+        audioStarted = true;
+        UNLOCK_EVENTS.forEach(evt => window.removeEventListener(evt, startMusic, true));
+      }).catch(() => {
+        /* Blocked: we'll simply try again on the next interaction. */
+      });
+    } else {
+      audioStarted = true;
+    }
+  }
+  UNLOCK_EVENTS.forEach(evt => window.addEventListener(evt, startMusic, true));
+
+  // Pause when the tab/app is hidden, resume when it comes back
+  document.addEventListener('visibilitychange', () => {
+    if (document.hidden) {
+      bgm.pause();
+    } else if (audioStarted) {
+      bgm.play().catch(() => {});
+    }
+  });
 
   // ============================================================
   // Game state / tuning
@@ -155,7 +194,7 @@ let totalTimer =0;
   // ============================================================
   function spawnPlate() {
     const edge   = Math.floor(Math.random() * 4);
-    const speed  = 120 + Math.random() * 160+totalTimer/20;
+    const speed  = 120 + Math.random() * 160 + totalTimer / 20;
     const jitter = (Math.random() - 0.5) * 0.8;   // ~±23°
     let x, y, angle;
 
@@ -190,7 +229,9 @@ let totalTimer =0;
   // ============================================================
   // Update
   // ============================================================
-  function update(dt) {totalTimer++;
+  function update(dt) {
+    totalTimer++;
+
     // --- player movement ---
     let ax = 0, ay = 0;
     if (keys['ArrowLeft'])  ax -= 1;
@@ -322,7 +363,7 @@ let totalTimer =0;
     ctx.font = 'bold 20px system-ui, sans-serif';
     ctx.textBaseline = 'top';
     ctx.fillText('Score: ' + score, 16, 16);
-	ctx.fillText('Timer: ' + Math.floor(totalTimer/60), 16, 40);
+    ctx.fillText('Timer: ' + Math.floor(totalTimer / 60), 16, 40);
   }
 
   // ============================================================
